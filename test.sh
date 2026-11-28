@@ -30,7 +30,7 @@ export PORT_5432=db.internal:5432
 assert_contains '-L 0.0.0.0:5432:db.internal:5432' 'remote port from mapping is forwarded'
 assert_contains 'don@bastion.example.com' 'destination is passed to ssh'
 assert_contains '-N' 'no remote command is requested'
-[ "$(stat -c %a /tmp/ssh-port-forwarding/id_rsa)" = 600 ] || {
+[ "$(stat -c %a /tmp/sshportforwarder/id_rsa)" = 600 ] || {
     echo "not ok - private key is only readable by its owner" >&2
     exit 1
 }
@@ -43,7 +43,7 @@ unset PORT_5432
 SSH_KEY='line one\nline two' /entrypoint.sh
 assert_contains '-p 2222' 'SSH_PORT is used'
 assert_contains '-L 127.0.0.1:8080:example.com:8080' 'remote port defaults to local port'
-[ "$(wc -l < /tmp/ssh-port-forwarding/id_rsa)" -eq 2 ] || {
+[ "$(wc -l < /tmp/sshportforwarder/id_rsa)" -eq 2 ] || {
     echo "not ok - literal \\n separators in SSH_KEY are expanded" >&2
     exit 1
 }

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-KEY_DIR=/tmp/ssh-port-forwarding
+KEY_DIR=/tmp/sshportforwarder
 KEY_FILE="$KEY_DIR/id_rsa"
 KNOWN_HOSTS_FILE="$KEY_DIR/known_hosts"
 
