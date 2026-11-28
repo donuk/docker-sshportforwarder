@@ -61,6 +61,15 @@ The app container can then connect to `ssh-forward:8080`.
 | `SSH_KNOWN_HOSTS` | unset | Known hosts contents. When supplied, host keys are strictly checked. |
 | `SSH_STRICT_HOST_KEY_CHECKING` | `accept-new` (`yes` with `SSH_KNOWN_HOSTS`) | Override OpenSSH host key checking. |
 | `FORWARD_BIND_ADDRESS` | `0.0.0.0` | Address local listeners bind to. Use `127.0.0.1` to restrict listeners to the container itself. |
+| `HEALTHCHECK_HOST` | `example.com` | Host used for the extra healthcheck-only forward. |
+| `HEALTHCHECK_PORT` | `80` | Remote port for the healthcheck forward. |
+| `HEALTHCHECK_LOCAL_PORT` | `1080` | Loopback port the healthcheck forward listens on. Must not clash with a `PORT_` mapping. |
+
+An additional SSH forward listens on `127.0.0.1:$HEALTHCHECK_LOCAL_PORT` and
+points at `HEALTHCHECK_HOST:HEALTHCHECK_PORT`. Docker's healthcheck probes that
+local port with `nc -z`, so the container is marked unhealthy if the SSH tunnel
+dies. This checks the local listener rather than the remote service itself. The
+healthcheck listener is never bound to the container's external interface.
 
 The tunnel runs silently in the foreground. If the SSH connection drops, the
 container exits so a restart policy (e.g. `restart: unless-stopped`) can reconnect.

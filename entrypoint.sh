@@ -33,6 +33,13 @@ main() {
 
     bind_address=${FORWARD_BIND_ADDRESS:-0.0.0.0}
 
+    healthcheck_host=${HEALTHCHECK_HOST:-example.com}
+    healthcheck_port=${HEALTHCHECK_PORT:-80}
+    healthcheck_local_port=${HEALTHCHECK_LOCAL_PORT:-1080}
+    [ -n "$healthcheck_host" ] || fail "HEALTHCHECK_HOST must not be empty"
+    is_port "$healthcheck_port" || fail "HEALTHCHECK_PORT must be a number between 1 and 65535"
+    is_port "$healthcheck_local_port" || fail "HEALTHCHECK_LOCAL_PORT must be a number between 1 and 65535"
+
     port_mappings=$(env | grep '^PORT_' || true)
     [ -n "$port_mappings" ] || fail "no port mappings found; set e.g. PORT_5432=database.example.com:5432"
 
@@ -77,6 +84,9 @@ main() {
         value=${mapping#*=}
         local_port=${name#PORT_}
         is_port "$local_port" || fail "invalid local port in $name"
+        if [ "$local_port" = "$healthcheck_local_port" ]; then
+            fail "$name collides with HEALTHCHECK_LOCAL_PORT=$healthcheck_local_port"
+        fi
 
         case "$value" in
             *:*) remote_host=${value%:*} ; remote_port=${value##*:} ;;
@@ -89,6 +99,8 @@ main() {
     done <<EOF
 $port_mappings
 EOF
+
+    set -- "$@" -L "127.0.0.1:$healthcheck_local_port:$healthcheck_host:$healthcheck_port"
 
     exec ssh "$@" "$SSH_USER@$SSH_HOST"
 }
